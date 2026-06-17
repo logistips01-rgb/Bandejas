@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Dashboard de Aprovisionamiento · Bandejas</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://firestore.googleapis.com" />
+</head>
+<body class="bg-slate-100 text-slate-800 antialiased">
+
+  <!-- ===================== LOGIN ===================== -->
+  <div id="login-view" class="hidden min-h-screen flex items-center justify-center px-4">
+    <div class="w-full max-w-sm bg-white rounded-2xl shadow-xl p-8">
+      <h1 class="text-2xl font-bold text-slate-900 mb-1">Aprovisionamiento</h1>
+      <p class="text-sm text-slate-500 mb-6">Acceso restringido</p>
+      <form id="login-form" class="space-y-4">
+        <div>
+          <label class="block text-sm font-medium text-slate-700 mb-1">Email</label>
+          <input id="email" type="email" required autocomplete="username"
+            class="w-full rounded-lg border border-slate-300 px-3 py-2 focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 outline-none" />
+        </div>
+        <div>
+          <label class="block text-sm font-medium text-slate-700 mb-1">Contraseña</label>
+          <input id="password" type="password" required autocomplete="current-password"
+            class="w-full rounded-lg border border-slate-300 px-3 py-2 focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 outline-none" />
+        </div>
+        <p id="login-error" class="hidden text-sm text-red-600"></p>
+        <button type="submit"
+          class="w-full bg-indigo-600 hover:bg-indigo-700 text-white font-semibold rounded-lg py-2.5 transition">
+          Entrar
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <!-- ===================== DASHBOARD ===================== -->
+  <div id="app-view" class="hidden min-h-screen">
+    <header class="bg-white border-b border-slate-200 sticky top-0 z-10">
+      <div class="max-w-screen-2xl mx-auto px-4 sm:px-6 py-4 flex flex-wrap items-center gap-4 justify-between">
+        <div>
+          <h1 class="text-xl font-bold text-slate-900">Dashboard de Aprovisionamiento</h1>
+          <p id="last-update" class="text-xs text-slate-500 mt-0.5">Cargando…</p>
+        </div>
+        <button id="logout-btn"
+          class="text-sm text-slate-600 hover:text-slate-900 border border-slate-300 rounded-lg px-3 py-1.5 transition">
+          Cerrar sesión
+        </button>
+      </div>
+    </header>
+
+    <main class="max-w-screen-2xl mx-auto px-4 sm:px-6 py-6">
+
+      <!-- KPIs -->
+      <div class="grid grid-cols-2 sm:grid-cols-4 gap-4 mb-6">
+        <div class="bg-white rounded-xl shadow-sm p-4">
+          <p class="text-xs uppercase tracking-wide text-slate-500">Referencias</p>
+          <p id="kpi-total" class="text-2xl font-bold text-slate-900">–</p>
+        </div>
+        <div class="bg-white rounded-xl shadow-sm p-4 border-l-4 border-red-500">
+          <p class="text-xs uppercase tracking-wide text-slate-500">Urgentes</p>
+          <p id="kpi-rojas" class="text-2xl font-bold text-red-600">–</p>
+        </div>
+        <div class="bg-white rounded-xl shadow-sm p-4 border-l-4 border-amber-400">
+          <p class="text-xs uppercase tracking-wide text-slate-500">A pedir</p>
+          <p id="kpi-amarillas" class="text-2xl font-bold text-amber-600">–</p>
+        </div>
+        <div class="bg-white rounded-xl shadow-sm p-4 border-l-4 border-emerald-500">
+          <p class="text-xs uppercase tracking-wide text-slate-500">OK</p>
+          <p id="kpi-ok" class="text-2xl font-bold text-emerald-600">–</p>
+        </div>
+      </div>
+
+      <!-- Filtros -->
+      <div class="bg-white rounded-xl shadow-sm p-4 mb-4 flex flex-wrap items-center gap-3">
+        <input id="search" type="search" placeholder="Buscar por referencia o descripción…"
+          class="flex-1 min-w-[200px] rounded-lg border border-slate-300 px-3 py-2 focus:ring-2 focus:ring-indigo-500 outline-none" />
+        <select id="filter-alerta"
+          class="rounded-lg border border-slate-300 px-3 py-2 focus:ring-2 focus:ring-indigo-500 outline-none">
+          <option value="">Todas las alertas</option>
+          <option value="roja">🔴 Urgente</option>
+          <option value="amarilla">🟡 A pedir</option>
+          <option value="ok">✅ OK</option>
+        </select>
+      </div>
+
+      <!-- Tabla -->
+      <div class="bg-white rounded-xl shadow-sm overflow-hidden">
+        <div class="overflow-x-auto">
+          <table class="w-full text-sm">
+            <thead class="bg-slate-50 text-slate-600 text-left">
+              <tr>
+                <th class="px-4 py-3 font-semibold">Alerta</th>
+                <th class="px-4 py-3 font-semibold">Referencia</th>
+                <th class="px-4 py-3 font-semibold">Descripción</th>
+                <th class="px-4 py-3 font-semibold text-right">Stock (pal)</th>
+                <th class="px-4 py-3 font-semibold text-right">SS</th>
+                <th class="px-4 py-3 font-semibold text-right">CDM</th>
+                <th class="px-4 py-3 font-semibold text-right">Tránsito</th>
+                <th class="px-4 py-3 font-semibold text-right">Pedido sugerido</th>
+              </tr>
+            </thead>
+            <tbody id="table-body" class="divide-y divide-slate-100"></tbody>
+          </table>
+        </div>
+        <p id="empty-msg" class="hidden text-center text-slate-400 py-10">Sin resultados.</p>
+      </div>
+    </main>
+  </div>
+
+  <!-- Pantalla de carga inicial -->
+  <div id="loading-view" class="min-h-screen flex items-center justify-center">
+    <p class="text-slate-400">Cargando…</p>
+  </div>
+
+  <script type="module" src="./assets/app.js"></script>
+</body>
+</html>

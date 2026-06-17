@@ -1,0 +1,29 @@
+# Credenciales y configuración local (NUNCA subir a Git)
+watcher/config.json
+watcher/serviceAccountKey.json
+*.serviceAccountKey.json
+.env
+
+# Excel de prueba / datos del ERP
+*.xlsx
+*.xls
+!**/sample_*.xlsx
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+env/
+*.egg-info/
+.pytest_cache/
+
+# Logs
+*.log
+watcher/logs/
+
+# Sistema
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/

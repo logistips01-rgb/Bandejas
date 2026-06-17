@@ -1,0 +1,6 @@
+{
+  "watch_folder": "C:/ruta/a/la/carpeta/del/ERP",
+  "service_account_path": "./serviceAccountKey.json",
+  "coleccion": "dashboard_aprov",
+  "debounce_seconds": 10
+}

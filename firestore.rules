@@ -1,0 +1,28 @@
+rules_version = '2';
+
+// Reglas de seguridad de Firestore para el dashboard de aprovisionamiento.
+// - El dashboard web SOLO lee (nunca escribe). La escritura la hace watcher.py
+//   con la cuenta de servicio (firebase-admin), que se salta estas reglas.
+// - Restringimos la lectura a tu usuario autorizado.
+//
+// Despliegue:  firebase deploy --only firestore:rules
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // Cambia el email por el tuyo (el que des de alta en Firebase Auth).
+    function esAutorizado() {
+      return request.auth != null
+        && request.auth.token.email == "mlorente@aldelis.com";
+    }
+
+    match /dashboard_aprov/{doc} {
+      allow read: if esAutorizado();
+      allow write: if false; // solo el watcher (admin SDK) puede escribir
+    }
+
+    // Por defecto, todo lo demás cerrado.
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}
